@@ -10,7 +10,8 @@ irecovery_SOURCES = irecovery.c
 irecovery_CFLAGS = $(AM_CFLAGS)
 irecovery_LDFLAGS = $(AM_LDFLAGS)
 if HAVE_READLINE
-irecovery_LDFLAGS += -lreadline
+irecovery_CFLAGS += $(readline_CFLAGS)
+irecovery_LDFLAGS += $(readline_LIBS)
 endif
 irecovery_LDADD = $(top_builddir)/src/libirecovery-1.0.la
 endif
