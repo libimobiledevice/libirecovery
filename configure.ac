@@ -66,8 +66,6 @@ case ${host_os} in
 	;;
 	cygwin*)
 		AC_MSG_RESULT([${host_os}])
-		CC=gcc-3
-		CFLAGS+=" -mno-cygwin"
 		GLOBAL_LDFLAGS+=" -static-libgcc -lkernel32 -lsetupapi"
 		win32=true
 	;;
