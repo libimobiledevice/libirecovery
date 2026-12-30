@@ -216,7 +216,6 @@ AC_CONFIG_FILES([
 Makefile
 src/Makefile
 src/libirecovery-1.0.pc
-udev/39-libirecovery.rules
 include/Makefile
 tools/Makefile
 udev/Makefile

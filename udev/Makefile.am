@@ -1,6 +1,6 @@
 if WITH_UDEV
 edit = \
-	$(SED) -r \
+	$(SED) \
 	-e 's|@udev_activation_rule[@]|$(udev_activation_rule)|g' \
 	< $< > $@ || rm $@
 
