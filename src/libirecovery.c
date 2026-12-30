@@ -2881,6 +2881,10 @@ static irecv_error_t iokit_usb_open_service(irecv_client_t *pclient, io_service_
 	CFStringRef serialString;
 
 	client = (irecv_client_t) calloc( 1, sizeof(struct irecv_client_private));
+	if (!client) {
+		IOObjectRelease(service);
+		return IRECV_E_OUT_OF_MEMORY;
+	}
 
 	// Create the plug-in
 	result = IOCreatePlugInInterfaceForService(service, kIOUSBDeviceUserClientTypeID, kIOCFPlugInInterfaceID, &plug, &score);
@@ -3664,6 +3668,13 @@ static struct irecv_usb_device_info* _irecv_announce_device(unsigned int mode, i
 	irecv_load_device_info_from_iboot_string(&client_loc, serial);
 
 	struct irecv_usb_device_info *usb_dev_info = (struct irecv_usb_device_info*)malloc(sizeof(struct irecv_usb_device_info));
+	if (!usb_dev_info) {
+		free(client_loc.device_info.serial_string);
+		free(client_loc.device_info.srnm);
+		free(client_loc.device_info.imei);
+		free(client_loc.device_info.srtg);
+		return NULL;
+	}
 	memcpy(&(usb_dev_info->device_info), &(client_loc.device_info), sizeof(struct irecv_device_info));
 	usb_dev_info->location = location;
 	usb_dev_info->alive = 1;
@@ -3972,7 +3983,9 @@ static void* _irecv_handle_device_add(void *userdata)
 			return NULL;
 		}
 		debug("found device with ECID %016" PRIx64 "\n", (uint64_t)client->device_info.ecid);
-		strncpy(serial_str, client->device_info.serial_string, 255);
+		if (client->device_info.serial_string) {
+			strncpy(serial_str, client->device_info.serial_string, 255);
+		}
 		product_id = client->mode;
 		client_loc.isKIS = 1;
 	}
@@ -4601,10 +4614,12 @@ static void *_irecv_event_handler(void* data)
 				if (!found && !skip) {
 					// Add device to newDevices list, and deliver the notification later, when removed devices are first handled.
 					struct irecv_win_dev_ctx *win_ctx = (struct irecv_win_dev_ctx*)malloc(sizeof(struct irecv_win_dev_ctx));
-					win_ctx->details = details;
-					win_ctx->location = location;
-					collection_add(&newDevices, win_ctx);
-					details = NULL;
+					if (win_ctx) {
+						win_ctx->details = details;
+						win_ctx->location = location;
+						collection_add(&newDevices, win_ctx);
+						details = NULL;
+					}
 				}
 				free(details);
 			}
@@ -5237,6 +5252,9 @@ static irecv_error_t irecv_kis_send_buffer(irecv_client_t client, unsigned char*
 	unsigned long origLen = length;
 
 	KIS_upload_chunk *chunk = calloc(1, sizeof(KIS_upload_chunk));
+	if (!chunk) {
+		return IRECV_E_OUT_OF_MEMORY;
+	}
 	uint64_t address = 0;
 	while (length) {
 		unsigned long toUpload = length;
@@ -5464,6 +5482,9 @@ irecv_error_t irecv_send_buffer(irecv_client_t client, unsigned char* buffer, un
 				}
 
 				char* newbuf = (char*)malloc(size + 16);
+				if (!newbuf) {
+					return IRECV_E_OUT_OF_MEMORY;
+				}
 				if (size > 0) {
 					memcpy(newbuf, &buffer[i * packet_size], size);
 				}
@@ -5782,6 +5803,9 @@ irecv_error_t irecv_execute_script(irecv_client_t client, const char* script)
 		return IRECV_E_NO_DEVICE;
 
 	char* body = strdup(script);
+	if (!body) {
+		return IRECV_E_OUT_OF_MEMORY;
+	}
 	char* line = strtok(body, "\n");
 
 	while (line != NULL) {

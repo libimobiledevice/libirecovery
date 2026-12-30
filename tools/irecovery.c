@@ -193,7 +193,7 @@ static void print_device_info(irecv_client_t client)
 			printf("N/A");
 		}
 		printf("\n");
-		char* p = strstr(devinfo->serial_string, "PWND:[");
+		char* p = devinfo->serial_string ? strstr(devinfo->serial_string, "PWND:[") : NULL;
 		if (p) {
 			p+=6;
 			char* pend = strchr(p, ']');
@@ -241,6 +241,10 @@ static void print_devices()
 static void parse_command(irecv_client_t client, unsigned char* command, unsigned int size)
 {
 	char* cmd = strdup((char*)command);
+	if (!cmd) {
+		fprintf(stderr, "irecovery: %s\n", irecv_strerror(IRECV_E_OUT_OF_MEMORY));
+		return;
+	}
 	char* action = strtok(cmd, " ");
 
 	if (!strcmp(cmd, "/exit")) {
